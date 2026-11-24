@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Șimdiki Zaman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef4f6; --card:#ffffff; --ink:#10243a; --muted:#5b6f82;
+  --cobalt:#143f7a; --turq:#14a39e; --tulip:#d6403a; --ok:#0f8a5f; --line:#cfdde3;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0c1824; --card:#13263a; --ink:#e8f0f5; --muted:#93a8ba; --cobalt:#7fb0f0; --turq:#2cc3bd; --tulip:#ff7a70; --ok:#4fd1a0; --line:#27425b; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Nunito",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:480px}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+h1{font-size:1.5rem;font-weight:900;margin:0;color:var(--cobalt)}
+#score{font-weight:700;color:var(--muted)}
+.frame{padding:10px;border-radius:18px;background:
+  radial-gradient(circle at 10px 10px,var(--turq) 3px,transparent 4px) 0 0/20px 20px,var(--cobalt)}
+.stage{background:var(--card);border-radius:10px;aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden}
+.stage img{width:100%;height:100%;object-fit:contain}
+.stage .fallback{font-size:5rem}
+p.q{margin:18px 0 8px;font-weight:700}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;font-size:1.2rem;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+input:focus{outline:3px solid var(--turq);border-color:var(--turq)}
+input.good{border-color:var(--ok)} input.bad{border-color:var(--tulip)}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--cobalt);color:#fff}
+@media (prefers-color-scheme:dark){button.main{color:#08121c}}
+button.ghost{background:transparent;color:var(--cobalt);border:2px solid var(--line)}
+button:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+.keys{display:flex;gap:6px;margin:10px 0}
+.keys button{flex:1;padding:8px 0;font-size:1.1rem;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.tools{display:flex;gap:8px;margin-top:4px}
+#msg{min-height:3em;margin-top:14px;font-weight:700}
+#msg.good{color:var(--ok)} #msg.bad{color:var(--tulip)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Șimdiki Zaman</h1>
+    <span id="score" aria-live="polite"></span>
+  </header>
+
+  <div class="frame"><div class="stage" id="stage"></div></div>
+
+  <p class="q">Alcătuiește o propoziție care descrie ce se întamplă în imagine.</p>
+  <div class="row">
+    <input id="answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Your sentence in Turkish" placeholder="Type a sentence…">
+    <button class="main" id="check">Verifică</button>
+  </div>
+  <div class="keys" aria-label="Turkish letters">
+    <button type="button">ç</button><button type="button">ğ</button><button type="button">ı</button>
+    <button type="button">ö</button><button type="button">ş</button><button type="button">ü</button>
+  </div>
+  <div class="tools">
+    <button class="ghost" id="hint">Arată un indiciu</button>
+    <button class="ghost" id="skip">Arată răspunsul</button>
+  </div>
+  <div id="msg" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+/* ---- Add your sentences here. Put each gif in the gifs/ folder. ----
+   gif:    path to the gif file
+   answer: the main correct Turkish sentence
+   alt:    other accepted ways to say it (optional)
+   en:     English meaning (shown after answering)
+   emoji:  shown only while the gif file is missing
+   Capitals, punctuation and Turkish letters (ç ğ ı ö ş ü) are not required when typing. */
+const SENTENCES = [
+  { gif:"gifs/futbol.gif",         answer:"O futbol oynuyor.",       alt:["Futbol oynuyor."],        en:"He/she is playing football.",    emoji:"⚽" },
+  { gif:"gifs/kedi.gif",           answer:"Kedi süt içiyor.",        alt:["O süt içiyor."],          en:"The cat is drinking milk.",      emoji:"🐱" },
+  { gif:"gifs/kitap.gif",          answer:"Çocuk kitap okuyor.",     alt:["O kitap okuyor."],        en:"The child is reading a book.",   emoji:"📖" },
+  { gif:"gifs/kosmak.gif",         answer:"Kız koşuyor.",            alt:["O koşuyor."],             en:"The girl is running.",           emoji:"🏃" },
+  { gif:"gifs/kopek.gif",          answer:"Köpek uyuyor.",           alt:["O uyuyor."],              en:"The dog is sleeping.",           emoji:"🐶" },
+  { gif:"gifs/araba.gif",          answer:"Adam araba sürüyor.",     alt:["O araba sürüyor."],       en:"The man is driving a car.",      emoji:"🚗" },
+  { gif:"gifs/kus.gif",            answer:"Kuş uçuyor.",             alt:["O uçuyor."],              en:"The bird is flying.",            emoji:"🐦" },
+  { gif:"gifs/yemek-yapmak.gif",   answer:"Kadın yemek yapıyor.",    alt:["O yemek yapıyor."],       en:"The woman is cooking.",          emoji:"🍳" },
+  { gif:"gifs/yuzumak.gif",        answer:"Çocuklar yüzüyor.",       alt:["Onlar yüzüyor."],         en:"The children are swimming.",     emoji:"🏊" },
+  { gif:"gifs/resim.gif",          answer:"O resim yapıyor.",        alt:["Resim yapıyor."],         en:"He/she is painting.",            emoji:"🎨" }
+];
+
+const $ = id => document.getElementById(id);
+const input = $("answer"), msg = $("msg"), stage = $("stage");
+let last = -1, correct = 0, answered = false, current;
+
+// Lowercase the Turkish way (I→ı, İ→i), drop punctuation, tidy spaces.
+const norm = s => s.trim().toLocaleLowerCase("tr").replace(/[.,!?;:’'"]/g, "").replace(/\s+/g, " ");
+// Also strip Turkish letters so "kopek uyuyor" still counts.
+const plain = s => norm(s)
+  .replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i")
+  .replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u");
+
+// function showScore(){ $("score").textContent = correct + " correct"; }
+
+// Endless: go through the list in order, then start again from the top.
+function next(){
+  const i = (last + 1) % SENTENCES.length;
+  last = i; current = SENTENCES[i]; answered = false;
+  input.value = ""; input.className = ""; input.disabled = false;
+  msg.textContent = ""; msg.className = "";
+  $("check").textContent = "Check";
+  const img = new Image();
+  img.alt = "Ar trebui să arate aici imaginea...";
+  img.onerror = () => { stage.innerHTML = '<span class="fallback" aria-hidden="true">'+current.emoji+'</span>'; };
+  img.src = current.gif;
+  stage.innerHTML = ""; stage.appendChild(img);
+  showScore();
+  input.focus();
+}
+
+function reveal(){
+  answered = true; input.disabled = true; $("check").textContent = "Next";
+}
+
+function check(){
+  if(answered){ next(); return; }
+  if(!input.value.trim()){ input.focus(); return; }
+  const accepted = [current.answer, ...(current.alt || [])];
+  if(accepted.some(a => plain(a) === plain(input.value))){
+    correct++; input.className = "good"; msg.className = "good";
+    const exact = accepted.some(a => norm(a) === norm(input.value));
+    msg.textContent = "Doğru! “" + current.answer + "” înseamnă “" + current.en + "”" + (exact ? "" : " (cu diacritice turcești: " + current.answer + ")");
+    showScore();
+  } else {
+    input.className = "bad"; msg.className = "bad";
+    msg.textContent = "Yanlış. Răspunsul corect este “" + current.answer + "” (" + current.en + ")";
+  }
+  reveal();
+}
+
+$("check").onclick = check;
+input.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); check(); } });
+document.querySelectorAll(".keys button").forEach(b => b.onclick = () => {
+  if(input.disabled) return; input.value += b.textContent; input.focus();
+});
+$("hint").onclick = () => {
+  if(answered) return;
+  const w = current.answer.replace(/[.,!?]/g,"").split(" ");
+  msg.className = ""; msg.textContent = w.length + " words: " + w.map(x => x[0] + "…").join(" ");
+  input.focus();
+};
+$("skip").onclick = () => {
+  if(answered) return;
+  input.className = "bad"; msg.className = "bad";
+  msg.textContent = "Răspunsul este “" + current.answer + "” (" + current.en + ")";
+  reveal();
+};
+
+next();
+</script>
+</body>
+</html>
