@@ -80,7 +80,7 @@ const SENTENCES = [
   { image:"images/sarki.png",           answer:"O şarkı söylüyor.",              alt:["Şarkı söylüyor."],                  /* mult spațiu gol mai e */                ro:"El/ea cântă.",             hint:"O... ş... söyle..."    },
   { image:"images/domates.png",         answer:"Biz domates kesiyoruz.",         alt:["Domatesler kesiyoruz.", "Biz domatesler kesiyoruz.", "Domates kesiyoruz."],    ro:"Noi tăiem roşii.",         hint:"B... d... kes..."      },
   { image:"images/romence.png",         answer:"Siz Romence biliyorsunuz.",      alt:["Romence biliyorsunuz."],            /* mult spațiu gol mai e */                ro:"Voi ştiți română.",        hint:"S... R... bil..."      },
-  { image:"images/okul.png",            answer:"O okula gidiyorlar.",            alt:["Okula gidiyorlar.", "O okula geliyorlar.", "Okula geliyorlar."],               ro:"Ei/ele merge la şcoală.",  hint:"O... o... git..."      },
+  { image:"images/okul.png",            answer:"Onlar okula gidiyorlar.",        alt:["Okula gidiyorlar.", "Onlar okula geliyorlar.", "Okula geliyorlar."],           ro:"Ei/ele merg la şcoală.",   hint:"O... o... git..."      },
   { image:"images/alisveris.png",       answer:"Ben alışveriş yapıyorum.",       alt:["Alışveriş yapıyorum."],             /* mult spațiu gol mai e */                ro:"Eu fac cumpărături.",      hint:"B... a... yap..."      },
   { image:"images/havuc.png",           answer:"Sen havuç kesiyorsun.",          alt:["Havuç kesiyorsun."],                /* mult spațiu gol mai e */                ro:"Tu tai un morcov.",        hint:"S... h... kes..."      },
   { image:"images/ev.png",              answer:"O eve geliyor.",                 alt:["Eve geliyor.", "O eve gidiyor.", "Eve gidiyor."],      /* putin spațiu gol*/   ro:"El/ea merge acasă.",       hint:"O... e... gel..."      },
@@ -121,11 +121,32 @@ function next(){
   const img = new Image();
   img.alt = "Ar trebui să arate aici imaginea...";
   img.src = current.image;
+  placehold();
   stage.innerHTML = ""; stage.appendChild(img);
   showScore();
   input.focus();
 }
-
+// Change the placeholder of the input box to showcase the pronoun used
+function placehold(){
+  if (current.answer.substring(0,3) == "Ben"){
+    document.getElementById("answer").placeholder = "Scrie o propoziție la persoana 1 singular";
+  }
+  else if (current.answer.substring(0,3) == "Sen"){
+    document.getElementById("answer").placeholder = "Scrie o propoziție la persoana 2 singular";
+  }
+  else if (current.answer.substring(0,2) == "O "){
+    document.getElementById("answer").placeholder = "Scrie o propoziție la persoana 3 singular";
+  }
+  else if (current.answer.substring(0,3) == "Biz"){
+    document.getElementById("answer").placeholder = "Scrie o propoziție la persoana 1 plural";
+  }
+  else if (current.answer.substring(0,3) == "Siz"){
+    document.getElementById("answer").placeholder = "Scrie o propoziție la persoana 2 plural";
+  }
+  else if (current.answer.substring(0,3) == "Onl"){
+    document.getElementById("answer").placeholder = "Scrie o propoziție la persoana 3 plural";
+  }
+}
 function reveal(){
   answered = true; input.disabled = true; $("check").textContent = "Următoarea";
 }
