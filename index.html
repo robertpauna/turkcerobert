@@ -51,12 +51,12 @@ button:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
 
   <div class="frame"><div class="stage" id="stage"></div></div>
 
-  <p class="q">Alcătuiește o propoziție care descrie ce se întamplă în imagine.</p>
+  <p class="q">Alcătuiește o propoziție care descrie ce se întâmplă în imagine.</p>
   <div class="row">
-    <input id="answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Your sentence in Turkish" placeholder="Type a sentence…">
+    <input id="answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Propoziția în turcă" placeholder="Scrie o propoziție">
     <button class="main" id="check">Verifică</button>
   </div>
-  <div class="keys" aria-label="Turkish letters">
+  <div class="keys" aria-label="Diacritice turcești">
     <button type="button">ç</button><button type="button">ğ</button><button type="button">ı</button>
     <button type="button">ö</button><button type="button">ş</button><button type="button">ü</button>
   </div>
@@ -68,57 +68,66 @@ button:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
 </main>
 
 <script>
-/* ---- Add your sentences here. Put each gif in the gifs/ folder. ----
-   gif:    path to the gif file
-   answer: the main correct Turkish sentence
-   alt:    other accepted ways to say it (optional)
-   en:     English meaning (shown after answering)
-   emoji:  shown only while the gif file is missing
-   Capitals, punctuation and Turkish letters (ç ğ ı ö ş ü) are not required when typing. */
+/* ---- Sentences, images and translations ----
+   image:    path to the image file
+   answer:   the correct Turkish sentence
+   alt:      other ways to say it
+   ro:       Romanian meaning (shown after answering)
+   + capitals, punctuation and Turkish letters (ç ğ ı ö ş ü) are not required when typing. */
 const SENTENCES = [
-  { gif:"gifs/futbol.gif",         answer:"O futbol oynuyor.",       alt:["Futbol oynuyor."],        en:"He/she is playing football.",    emoji:"⚽" },
-  { gif:"gifs/kedi.gif",           answer:"Kedi süt içiyor.",        alt:["O süt içiyor."],          en:"The cat is drinking milk.",      emoji:"🐱" },
-  { gif:"gifs/kitap.gif",          answer:"Çocuk kitap okuyor.",     alt:["O kitap okuyor."],        en:"The child is reading a book.",   emoji:"📖" },
-  { gif:"gifs/kosmak.gif",         answer:"Kız koşuyor.",            alt:["O koşuyor."],             en:"The girl is running.",           emoji:"🏃" },
-  { gif:"gifs/kopek.gif",          answer:"Köpek uyuyor.",           alt:["O uyuyor."],              en:"The dog is sleeping.",           emoji:"🐶" },
-  { gif:"gifs/araba.gif",          answer:"Adam araba sürüyor.",     alt:["O araba sürüyor."],       en:"The man is driving a car.",      emoji:"🚗" },
-  { gif:"gifs/kus.gif",            answer:"Kuş uçuyor.",             alt:["O uçuyor."],              en:"The bird is flying.",            emoji:"🐦" },
-  { gif:"gifs/yemek-yapmak.gif",   answer:"Kadın yemek yapıyor.",    alt:["O yemek yapıyor."],       en:"The woman is cooking.",          emoji:"🍳" },
-  { gif:"gifs/yuzumak.gif",        answer:"Çocuklar yüzüyor.",       alt:["Onlar yüzüyor."],         en:"The children are swimming.",     emoji:"🏊" },
-  { gif:"gifs/resim.gif",          answer:"O resim yapıyor.",        alt:["Resim yapıyor."],         en:"He/she is painting.",            emoji:"🎨" }
+  { image:"images/odev.png",            answer:"Ben ödev yapıyorum.",            alt:["Ödev yapıyorum."],                  /* mult spațiu gol mai e */                ro:"Eu îmi fac tema.",         hint:"B... ö... yap..."      },
+  { image:"images/su.png",              answer:"Sen su içiyorsun.",              alt:["Su içiyorsun."],                    /* mult spațiu gol mai e */                ro:"Tu bei apă.",              hint:"S... s... iç..."       },
+  { image:"images/okul.png",            answer:"O okula gidiyor.",               alt:["Okula gidiyor.", "O okula geliyor.", "Okula geliyor."], /* putin spațiu gol*/  ro:"El/ea merge la şcoală.",   hint:"O... o... git..."      },
+  { image:"images/domates.png",         answer:"Biz domates kesiyoruz.",         alt:["Domatesler kesiyoruz.", "Biz domatesler kesiyoruz.", "Domates kesiyoruz."],    ro:"Noi tăiem roşii.",         hint:"B... d... kes..."      },
+  { image:"images/romence.png",         answer:"Siz Romence biliyorsunuz.",      alt:["Romence biliyorsunuz."],            /* mult spațiu gol mai e */                ro:"Voi ştiți română.",        hint:"S... R... bil..."      },
+  { image:"images/sarki.png",           answer:"Onlar şarkı söylüyorlar.",       alt:["Şarkı söylüyorlar."],               /* mult spațiu gol mai e */                ro:"Ei/ele cântă.",            hint:"O... ş... söyle..."    },
+  { image:"images/alisveris.png",       answer:"Ben alışveriş yapıyorum.",       alt:["Alışveriş yapıyorum."],             /* mult spațiu gol mai e */                ro:"Eu fac cumpărături.",      hint:"B... a... yap..."      },
+  { image:"images/havuc.png",           answer:"Sen havuç kesiyorsun.",          alt:["Havuç kesiyorsun."],                /* mult spațiu gol mai e */                ro:"Tu tai un morcov.",        hint:"S... h... kes..."      },
+  { image:"images/ev.png",              answer:"O eve geliyor.",                 alt:["Eve geliyor.", "O eve gidiyor.", "Eve gidiyor."],      /* putin spațiu gol*/   ro:"El/ea merge acasă.",       hint:"O... e... gel..."      },
+  { image:"images/tenis.png",           answer:"Biz tenis oynuyoruz.",           alt:["Tenis oynuyoruz."],                 /* mult spațiu gol mai e */                ro:"Noi jucăm tenis.",         hint:"B... t... oyna..."     },
+  { image:"images/cay.png",             answer:"Siz çay içiyorsunuz.",           alt:["Çay içiyorsunuz."],                 /* mult spațiu gol mai e */                ro:"Voi beți ceai.",           hint:"S... ç... iç..."       },
+  { image:"images/makarna.png",         answer:"Onlar makarna yiyorlar.",        alt:["Makarna yiyorlar."],                /* mult spațiu gol mai e */                ro:"Ei/ele mănâncă paste.",    hint:"O... m... ye..."       },
+  { image:"images/yuz.png",             answer:"Ben yüzüyorum.",                 alt:["Yüzüyorum."],                       /* mult spațiu gol mai e */                ro:"Eu înot.",                 hint:"B... yüz..."           },
+  { image:"images/sandalye.png",        answer:"Sen sandalyede oturuyorsun.",    alt:["Sandalyede oturuyorsun."],          /* mult spațiu gol mai e */                ro:"Tu stai pe scaun.",        hint:"S... s... otur..."     },
+  { image:"images/kitap.png",           answer:"O kitap yazıyor.",               alt:["Kitap yazıyor."],                   /* mult spațiu gol mai e */                ro:"El/ea scrie o carte.",     hint:"O... k... yaz..."      },
+  { image:"images/turkce.png",          answer:"Biz Türkçe konuşuyoruz.",        alt:["Türkçe konuşuyoruz."],              /* mult spațiu gol mai e */                ro:"Noi vorbim turcă.",        hint:"B... T... konuş..."    },
+  { image:"images/futbol.png",          answer:"Siz futbol oynuyorsunuz.",       alt:["Futbol oynuyorsunuz."],             /* mult spațiu gol mai e */                ro:"Voi jucați fotbal.",       hint:"S... f... oyna..."     },
+  { image:"images/elma.png",            answer:"Onlar elma kesiyorlar.",         alt:["Elmalar kesiyorlar.", "Onlar elmalar kesiyorlar.", "Elma kesiyorlar."],        ro:"Ei/ele taie mere.",        hint:"O... e... kes..."      }
 ];
-
+ 
 const $ = id => document.getElementById(id);
 const input = $("answer"), msg = $("msg"), stage = $("stage");
 let last = -1, correct = 0, answered = false, current;
 
-// Lowercase the Turkish way (I→ı, İ→i), drop punctuation, tidy spaces.
+// Cleanup sentences - capitalization, punctuation, spaces and diacritics
 const norm = s => s.trim().toLocaleLowerCase("tr").replace(/[.,!?;:’'"]/g, "").replace(/\s+/g, " ");
-// Also strip Turkish letters so "kopek uyuyor" still counts.
+
 const plain = s => norm(s)
   .replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i")
   .replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u");
 
-// function showScore(){ $("score").textContent = correct + " correct"; }
+function showScore(){ 
+  $("score").textContent = correct + " corecte";
+  if(correct==1) {$("score").textContent = correct + " corectă"; }
+}
 
-// Endless: go through the list in order, then start again from the top.
+// Go through the list in order, then start again from the top.
 function next(){
   const i = (last + 1) % SENTENCES.length;
   last = i; current = SENTENCES[i]; answered = false;
   input.value = ""; input.className = ""; input.disabled = false;
   msg.textContent = ""; msg.className = "";
-  $("check").textContent = "Check";
+  $("check").textContent = "Verifică";
   const img = new Image();
   img.alt = "Ar trebui să arate aici imaginea...";
-  img.onerror = () => { stage.innerHTML = '<span class="fallback" aria-hidden="true">'+current.emoji+'</span>'; };
-  img.src = current.gif;
+  img.src = current.image;
   stage.innerHTML = ""; stage.appendChild(img);
   showScore();
   input.focus();
 }
 
 function reveal(){
-  answered = true; input.disabled = true; $("check").textContent = "Next";
+  answered = true; input.disabled = true; $("check").textContent = "Următoarea";
 }
 
 function check(){
@@ -128,11 +137,11 @@ function check(){
   if(accepted.some(a => plain(a) === plain(input.value))){
     correct++; input.className = "good"; msg.className = "good";
     const exact = accepted.some(a => norm(a) === norm(input.value));
-    msg.textContent = "Doğru! “" + current.answer + "” înseamnă “" + current.en + "”" + (exact ? "" : " (cu diacritice turcești: " + current.answer + ")");
+    msg.textContent = "Doğru! “" + current.answer + "” înseamnă “" + current.ro + "”" + (exact ? "" : " (cu diacritice turcești: " + current.answer + ")");
     showScore();
   } else {
     input.className = "bad"; msg.className = "bad";
-    msg.textContent = "Yanlış. Răspunsul corect este “" + current.answer + "” (" + current.en + ")";
+    msg.textContent = "Yanlış. Răspunsul corect este “" + current.answer + "” (" + current.ro + ")";
   }
   reveal();
 }
@@ -145,13 +154,13 @@ document.querySelectorAll(".keys button").forEach(b => b.onclick = () => {
 $("hint").onclick = () => {
   if(answered) return;
   const w = current.answer.replace(/[.,!?]/g,"").split(" ");
-  msg.className = ""; msg.textContent = w.length + " words: " + w.map(x => x[0] + "…").join(" ");
+  msg.className = ""; msg.textContent = w.length + " cuvinte: " + current.hint;
   input.focus();
 };
 $("skip").onclick = () => {
   if(answered) return;
   input.className = "bad"; msg.className = "bad";
-  msg.textContent = "Răspunsul este “" + current.answer + "” (" + current.en + ")";
+  msg.textContent = "Răspunsul este “" + current.answer + "” (" + current.ro + ")";
   reveal();
 };
 
